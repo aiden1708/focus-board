@@ -1,76 +1,378 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Focus Board — Todoist</title>
-    <link rel="icon" href="favicon.ico?v=2" />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body class="theme-dark">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h1>Focus Board</h1>
-        <span id="blocked-badge" class="blocked-badge hidden"></span>
-      </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Archimedes — FocusBoard with Todoist</title>
+        <link rel="icon" type="image/png" href="favicon.png?v=3" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body class="theme-dark">
+        <header class="topbar">
+            <div class="brand">
+                <h1 class="brand-title">
+                    Archimedes - FocusBoard with Todoist
+                </h1>
+                <span id="blocked-badge" class="blocked-badge hidden"></span>
+            </div>
 
-      <div class="controls">
-        <button
-          id="refresh-btn"
-          class="btn btn-ghost"
-          type="button"
-          title="Refresh tasks"
-        >
-          Refresh
-        </button>
-        <button id="token-btn" class="btn btn-crimson" type="button">
-          API Token
-        </button>
-      </div>
-    </header>
+            <div class="controls">
+                <button
+                    id="refresh-btn"
+                    class="btn btn-ghost"
+                    type="button"
+                    title="Refresh tasks"
+                >
+                    Refresh
+                </button>
+                <button id="token-btn" class="btn btn-crimson" type="button">
+                    API Token
+                </button>
+            </div>
+        </header>
 
-    <nav
-      id="project-filters"
-      class="project-filters hidden"
-      aria-label="Toggle Projects"
-    ></nav>
+        <div class="workspace">
+            <!-- LEFT: Kanban Board -->
+            <div class="board-pane">
+                <nav
+                    id="project-filters"
+                    class="project-filters hidden"
+                    aria-label="Toggle Projects"
+                ></nav>
 
-    <main id="status-banner" class="status-banner hidden" role="status"></main>
+                <section
+                    id="currently-doing-section"
+                    class="currently-doing-section hidden"
+                    aria-label="Currently Doing Tasks"
+                >
+                    <div class="currently-doing-header">
+                        <h2>Currently Doing Tasks</h2>
+                        <span id="currently-doing-count" class="doing-count"
+                            >0</span
+                        >
+                    </div>
+                    <div
+                        id="currently-doing-list"
+                        class="currently-doing-list"
+                    ></div>
+                </section>
 
-    <section
-      id="board"
-      class="board"
-      aria-label="Todoist Task Board"
-    ></section>
+                <main
+                    id="status-banner"
+                    class="status-banner hidden"
+                    role="status"
+                ></main>
 
-    <dialog id="token-dialog" class="modal">
-      <form method="dialog" id="token-form" class="modal-card">
-        <h2>Todoist API Token</h2>
-        <p class="modal-desc">
-          Find your personal token under
-          <strong>Settings → Integrations → Developer</strong> in Todoist.
-          Stored locally in this browser profile.
-        </p>
-        <label class="field-label" for="token-input">Bearer Token</label>
-        <input
-          id="token-input"
-          class="text-input"
-          type="password"
-          placeholder="Paste your Todoist API token..."
-          autocomplete="off"
-          required
-        />
-        <div class="modal-actions">
-          <button id="clear-token-btn" class="btn btn-ghost" type="button">
-            Clear
-          </button>
-          <button class="btn btn-ghost" value="cancel">Cancel</button>
-          <button class="btn btn-crimson" value="save">Save &amp; Load</button>
+                <section
+                    id="board"
+                    class="board"
+                    aria-label="Todoist Task Board"
+                ></section>
+            </div>
+
+            <!-- RIGHT: Helper & Focus Sidebar -->
+            <aside class="helper-pane" aria-label="Focus Helpers">
+                <!-- 1. Reminders & Quotes -->
+                <section class="helper-card">
+                    <div class="helper-header">
+                        <h2>Reminders &amp; Quotes</h2>
+                        <button
+                            id="toggle-quote-form-btn"
+                            class="btn-mini"
+                            type="button"
+                            title="Add reminder or quote"
+                        >
+                            + Add
+                        </button>
+                    </div>
+                    <form id="quote-form" class="inline-form hidden">
+                        <input
+                            id="quote-input"
+                            class="text-input"
+                            type="text"
+                            placeholder="Write a reminder or quote..."
+                            required
+                        />
+                        <button class="btn btn-crimson btn-sm" type="submit">
+                            Save
+                        </button>
+                    </form>
+                    <ul id="quotes-list" class="helper-list quotes-list"></ul>
+                </section>
+
+                <!-- 2. Quick Task Creation -->
+                <section class="helper-card">
+                    <div class="helper-header">
+                        <h2>New Todoist Task</h2>
+                    </div>
+                    <form id="create-task-form" class="stack-form">
+                        <input
+                            id="new-task-content"
+                            class="text-input"
+                            type="text"
+                            placeholder="What needs to be done?"
+                            required
+                        />
+                        <div class="form-row">
+                            <select
+                                id="new-task-project"
+                                class="text-input"
+                                aria-label="Target Project"
+                            ></select>
+                            <select
+                                id="new-task-priority"
+                                class="text-input"
+                                aria-label="Priority"
+                            >
+                                <option value="1">P4 (Normal)</option>
+                                <option value="2">P3 (Medium)</option>
+                                <option value="3">P2 (High)</option>
+                                <option value="4">P1 (Urgent)</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <input
+                                id="new-task-due"
+                                class="text-input"
+                                type="text"
+                                value="today"
+                                placeholder="Due (e.g. today, tomorrow, every day)"
+                            />
+                            <button
+                                id="create-task-btn"
+                                class="btn btn-crimson"
+                                type="submit"
+                            >
+                                Add Task
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- 3. Pomodoro Timer -->
+                <section class="helper-card">
+                    <div class="helper-header">
+                        <h2>Pomodoro Timer</h2>
+                        <span id="pomo-sessions" class="pill-badge"
+                            >0 sessions</span
+                        >
+                    </div>
+                    <div class="pomo-modes">
+                        <button
+                            type="button"
+                            class="pomo-mode-btn is-active"
+                            data-minutes="25"
+                            data-mode="Focus"
+                        >
+                            Focus (25m)
+                        </button>
+                        <button
+                            type="button"
+                            class="pomo-mode-btn"
+                            data-minutes="5"
+                            data-mode="Short Break"
+                        >
+                            Short (5m)
+                        </button>
+                        <button
+                            type="button"
+                            class="pomo-mode-btn"
+                            data-minutes="15"
+                            data-mode="Long Break"
+                        >
+                            Long (15m)
+                        </button>
+                    </div>
+                    <div class="pomo-display">
+                        <span id="pomo-time" class="pomo-time">25:00</span>
+                        <span id="pomo-label" class="pomo-label">Focus</span>
+                    </div>
+                    <div class="pomo-actions">
+                        <button
+                            id="pomo-start-btn"
+                            class="btn btn-crimson"
+                            type="button"
+                        >
+                            Start
+                        </button>
+                        <button
+                            id="pomo-pause-btn"
+                            class="btn btn-ghost"
+                            type="button"
+                        >
+                            Pause
+                        </button>
+                        <button
+                            id="pomo-reset-btn"
+                            class="btn btn-ghost"
+                            type="button"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 4. Goals & Milestones -->
+                <section class="helper-card">
+                    <div class="helper-header">
+                        <h2>Goals &amp; Milestones</h2>
+                        <button
+                            id="toggle-goal-form-btn"
+                            class="btn-mini"
+                            type="button"
+                            title="Add goal or milestone"
+                        >
+                            + Add
+                        </button>
+                    </div>
+                    <form id="goal-form" class="inline-form hidden">
+                        <input
+                            id="goal-input"
+                            class="text-input"
+                            type="text"
+                            placeholder="Add a goal or milestone..."
+                            required
+                        />
+                        <button class="btn btn-crimson btn-sm" type="submit">
+                            Add
+                        </button>
+                    </form>
+                    <ul id="goals-list" class="helper-list"></ul>
+                </section>
+
+                <!-- 5. Previous Achievements -->
+                <section class="helper-card">
+                    <div class="helper-header">
+                        <h2>Previous Achievements</h2>
+                        <button
+                            id="toggle-ach-form-btn"
+                            class="btn-mini"
+                            type="button"
+                            title="Log achievement"
+                        >
+                            + Log
+                        </button>
+                    </div>
+                    <form id="ach-form" class="inline-form hidden">
+                        <input
+                            id="ach-input"
+                            class="text-input"
+                            type="text"
+                            placeholder="Record a completed win..."
+                            required
+                        />
+                        <button class="btn btn-crimson btn-sm" type="submit">
+                            Save
+                        </button>
+                    </form>
+                    <ul id="achievements-list" class="helper-list"></ul>
+                </section>
+            </aside>
         </div>
-      </form>
-    </dialog>
 
-    <script src="app.js"></script>
-  </body>
+        <dialog id="token-dialog" class="modal">
+            <form method="dialog" id="token-form" class="modal-card">
+                <h2>Todoist API Token</h2>
+                <p class="modal-desc">
+                    Find your personal token under
+                    <strong>Settings → Integrations → Developer</strong> in
+                    Todoist. Stored locally in this browser profile.
+                </p>
+                <label class="field-label" for="token-input"
+                    >Bearer Token</label
+                >
+                <input
+                    id="token-input"
+                    class="text-input"
+                    type="password"
+                    placeholder="Paste your Todoist API token..."
+                    autocomplete="off"
+                    required
+                />
+                <div class="modal-actions">
+                    <button
+                        id="clear-token-btn"
+                        class="btn btn-ghost"
+                        type="button"
+                    >
+                        Clear
+                    </button>
+                    <button class="btn btn-ghost" value="cancel">Cancel</button>
+                    <button class="btn btn-crimson" value="save">
+                        Save &amp; Load
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="edit-task-dialog" class="modal">
+            <form method="dialog" id="edit-task-form" class="modal-card">
+                <h2>Edit Task</h2>
+                <input type="hidden" id="edit-task-id" />
+                <input type="hidden" id="edit-task-orig-project" />
+
+                <label class="field-label" for="edit-task-content">Task</label>
+                <input
+                    id="edit-task-content"
+                    class="text-input"
+                    type="text"
+                    required
+                />
+
+                <label class="field-label" for="edit-task-desc"
+                    >Description</label
+                >
+                <textarea
+                    id="edit-task-desc"
+                    class="text-input text-area"
+                    rows="2"
+                    placeholder="Optional notes..."
+                ></textarea>
+
+                <div class="form-row">
+                    <div>
+                        <label class="field-label" for="edit-task-project"
+                            >Project</label
+                        >
+                        <select
+                            id="edit-task-project"
+                            class="text-input"
+                        ></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="edit-task-priority"
+                            >Priority</label
+                        >
+                        <select id="edit-task-priority" class="text-input">
+                            <option value="1">P4 (Normal)</option>
+                            <option value="2">P3 (Medium)</option>
+                            <option value="3">P2 (High)</option>
+                            <option value="4">P1 (Urgent)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="field-label" for="edit-task-due">Due Date</label>
+                <input
+                    id="edit-task-due"
+                    class="text-input"
+                    type="text"
+                    placeholder="e.g. today, tomorrow, no date"
+                />
+
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" value="cancel">Cancel</button>
+                    <button
+                        id="save-edit-btn"
+                        class="btn btn-crimson"
+                        value="save"
+                    >
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <script src="app.js"></script>
+    </body>
 </html>
