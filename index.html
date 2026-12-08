@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus Board — Todoist</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="theme-dark">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Focus Board</h1>
+        <span id="blocked-badge" class="blocked-badge hidden"></span>
+      </div>
+
+      <div class="controls">
+        <button
+          id="refresh-btn"
+          class="btn btn-ghost"
+          type="button"
+          title="Refresh tasks"
+        >
+          Refresh
+        </button>
+        <button id="token-btn" class="btn btn-crimson" type="button">
+          API Token
+        </button>
+      </div>
+    </header>
+
+    <nav
+      id="project-filters"
+      class="project-filters hidden"
+      aria-label="Toggle Projects"
+    ></nav>
+
+    <main id="status-banner" class="status-banner hidden" role="status"></main>
+
+    <section
+      id="board"
+      class="board"
+      aria-label="Todoist Task Board"
+    ></section>
+
+    <dialog id="token-dialog" class="modal">
+      <form method="dialog" id="token-form" class="modal-card">
+        <h2>Todoist API Token</h2>
+        <p class="modal-desc">
+          Find your personal token under
+          <strong>Settings → Integrations → Developer</strong> in Todoist.
+          Stored locally in this browser profile.
+        </p>
+        <label class="field-label" for="token-input">Bearer Token</label>
+        <input
+          id="token-input"
+          class="text-input"
+          type="password"
+          placeholder="Paste your Todoist API token..."
+          autocomplete="off"
+          required
+        />
+        <div class="modal-actions">
+          <button id="clear-token-btn" class="btn btn-ghost" type="button">
+            Clear
+          </button>
+          <button class="btn btn-ghost" value="cancel">Cancel</button>
+          <button class="btn btn-crimson" value="save">Save &amp; Load</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
